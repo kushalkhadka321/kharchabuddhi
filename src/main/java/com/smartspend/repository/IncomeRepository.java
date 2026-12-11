@@ -14,7 +14,7 @@ public interface IncomeRepository extends JpaRepository<Income, Long> {
 
     List<Income> findByUserUsernameOrderByIncomeDateDescIdDesc(String username);
 
-    // Only income between two dates (both included), for the month filter
+   
     List<Income> findByUserUsernameAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(
             String username, LocalDate start, LocalDate end);
 
