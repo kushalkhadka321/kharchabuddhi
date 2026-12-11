@@ -50,7 +50,7 @@ public class Expense {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    // The owner. The service sets it, never the form.
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
