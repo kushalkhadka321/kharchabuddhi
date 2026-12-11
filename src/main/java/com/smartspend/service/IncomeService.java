@@ -33,7 +33,7 @@ public class IncomeService {
         return incomeRepository.findByUserUsernameOrderByIncomeDateDescIdDesc(username);
     }
 
-    // month == null means "no filter, show everything"
+    
     public List<Income> getIncome(String username, YearMonth month) {
         if (month == null) {
             return getAllIncome(username);
@@ -64,12 +64,12 @@ public class IncomeService {
         incomeRepository.delete(income);
     }
 
-    // Total of ALL income (used by the dashboard)
+ 
     public BigDecimal getTotalIncome(String username) {
         return sumAmounts(incomeRepository.findByUserUsername(username));
     }
 
-    // Total of any list of income entries (used by the filtered page)
+  
     public BigDecimal sumAmounts(List<Income> incomeList) {
         BigDecimal total = BigDecimal.ZERO;
         for (Income income : incomeList) {
