@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-// Holds what the user types in the register form (not saved directly)
+
 public class RegistrationForm {
 
     @NotBlank(message = "Full name is required")
@@ -16,7 +16,7 @@ public class RegistrationForm {
     @Pattern(regexp = "^[A-Za-z0-9_]*$", message = "Use only letters, numbers and underscore")
     private String username;
 
-    // BCrypt only uses the first 72 bytes, so we cap the length at 64
+  
     @NotBlank(message = "Password is required")
     @Size(min = 8, max = 64, message = "Password must be 8 to 64 characters")
     private String password;
