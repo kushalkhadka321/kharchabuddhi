@@ -21,7 +21,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 30)
     private String username;
 
-    // Stores the BCrypt hash (60 characters), never the real password
+    
     @Column(nullable = false, length = 100)
     private String password;
 
