@@ -15,7 +15,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-// A name must be unique per user (two users can both have "Food")
+
 @Entity
 @Table(name = "categories",
        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "name"}))
@@ -35,7 +35,7 @@ public class Category {
     @Column(nullable = false, length = 10)
     private CategoryType type;
 
-    // The owner. The service sets it, never the form.
+ 
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
