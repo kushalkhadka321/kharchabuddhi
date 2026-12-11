@@ -27,7 +27,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Either the user AND the default categories are saved, or nothing is
+    
     @Transactional
     public User register(RegistrationForm form) {
         String username = form.getUsername().trim().toLowerCase();
