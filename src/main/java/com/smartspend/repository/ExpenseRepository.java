@@ -17,7 +17,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     List<Expense> findByUserUsernameOrderByExpenseDateDescIdDesc(String username);
 
-    // Only expenses between two dates (both included), for the month filter
+    
     List<Expense> findByUserUsernameAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
             String username, LocalDate start, LocalDate end);
 
