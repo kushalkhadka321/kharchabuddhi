@@ -16,7 +16,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     List<Category> findByUserUsernameAndTypeOrderByNameAsc(String username, CategoryType type);
 
-    // Finds a category only if it belongs to this user (blocks IDOR)
+  
     Optional<Category> findByIdAndUserUsername(Long id, String username);
 
     boolean existsByNameAndUserUsername(String name, String username);
