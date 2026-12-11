@@ -40,10 +40,10 @@ public class GoalService {
         if (!goal.getDeadline().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("Deadline must be a future date");
         }
-        goal.setId(null);                                   // always a NEW row
+        goal.setId(null);                                   
         goal.setName(goal.getName().trim());
         goal.setSavedAmount(BigDecimal.ZERO);
-        goal.setUser(userService.getByUsername(username));  // the owner
+        goal.setUser(userService.getByUsername(username)); 
         return goalRepository.save(goal);
     }
 
@@ -68,7 +68,7 @@ public class GoalService {
         goalRepository.delete(goal);
     }
 
-    // The "smart planner" calculation
+  
     private GoalProgress buildProgress(Goal goal) {
         BigDecimal target = goal.getTargetAmount();
         BigDecimal saved = goal.getSavedAmount();
