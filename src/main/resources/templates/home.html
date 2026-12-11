@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar('home')}"></th:block>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard')}"></header>
+
+        <main class="app-content">
+
+            <!-- Hero banner -->
+            <section class="hero">
+                <div>
+                    <div class="hero-hello">नमस्ते, <span th:text="${currentUsername}">user</span> 🙏</div>
+                    <h2>Here is your money today</h2>
+                    <p>Track every paisa, control your spending and reach your savings goals.</p>
+                    <div class="d-flex gap-2 flex-wrap mt-3">
+                        <a class="btn btn-hero" th:href="@{/income}"><i class="bi bi-plus-lg"></i>Add income</a>
+                        <a class="btn btn-hero-outline" th:href="@{/expenses}"><i class="bi bi-plus-lg"></i>Add expense</a>
+                        <a class="btn btn-hero-outline" th:href="@{/goals}"><i class="bi bi-bullseye"></i>My goals</a>
+                    </div>
+                </div>
+
+                <div class="hero-balance" th:classappend="${balance.signum() < 0} ? 'neg'">
+                    <div class="label">Current balance</div>
+                    <div class="value" th:text="${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    <span class="hero-pill" th:if="${totalIncome.signum() > 0}"
+                          th:text="'Saving ' + ${savingsRate} + '% of income'">Saving 0%</span>
+                    <span class="hero-pill" th:unless="${totalIncome.signum() > 0}">Add income to see your savings rate</span>
+                </div>
+            </section>
+
+            <!-- Stat cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card stat-card stat-income h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="stat-label">Total income</div>
+                                <div class="stat-value" th:text="${#numbers.formatDecimal(totalIncome, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                            </div>
+                            <div class="stat-icon"><i class="bi bi-arrow-down-left"></i></div>
+                        </div>
+                        <div class="stat-foot">Money received so far</div>
+                    </div></div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card stat-expense h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="stat-label">Total expenses</div>
+                                <div class="stat-value" th:text="${#numbers.formatDecimal(totalExpenses, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                            </div>
+                            <div class="stat-icon"><i class="bi bi-arrow-up-right"></i></div>
+                        </div>
+                        <div class="stat-foot">
+                            Spent <strong th:text="${spentPercent} + '%'">0%</strong> of your income
+                            <div class="mini-bar"><span th:style="'width:' + ${spentBar} + '%'"></span></div>
+                        </div>
+                    </div></div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card stat-saving h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="stat-label">Savings rate</div>
+                                <div class="stat-value" th:text="${savingsRate} + '%'">0%</div>
+                            </div>
+                            <div class="stat-icon"><i class="bi bi-piggy-bank"></i></div>
+                        </div>
+                        <div class="stat-foot">
+                            Kept <strong th:text="${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">0.00</strong>
+                            <div class="mini-bar"><span th:style="'width:' + ${savingsBar} + '%'"></span></div>
+                        </div>
+                    </div></div>
+                </div>
+            </div>
+
+            <!-- Spending by category -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <h3 class="section-title"><i class="bi bi-pie-chart-fill"></i>Spending by category</h3>
+                        <a class="btn btn-soft btn-sm" th:href="@{/expenses}">View all expenses<i class="bi bi-arrow-right"></i></a>
+                    </div>
+
+                    <div class="empty-state" th:if="${#lists.isEmpty(spending)}">
+                        <i class="bi bi-pie-chart"></i>
+                        <div class="mb-3">No expenses yet</div>
+                        <a class="btn btn-brand btn-sm" th:href="@{/expenses}"><i class="bi bi-plus-lg"></i>Add your first expense</a>
+                    </div>
+
+                    <div class="row align-items-center g-4" th:unless="${#lists.isEmpty(spending)}">
+                        <div class="col-lg-5">
+                            <div style="max-width: 320px; margin: 0 auto;">
+                                <canvas id="spendingChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr><th>Category</th><th class="amount">Total</th><th class="amount">Share</th><th style="width:28%"></th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="s : ${spending}">
+                                            <td class="fw-medium" th:text="${s.categoryName}"></td>
+                                            <td class="amount" th:text="${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                                            <td class="amount" th:text="${s.percentage} + '%'"></td>
+                                            <td>
+                                                <div class="progress" style="height: 6px;">
+                                                    <div class="progress-bar bg-success" th:style="'width:' + ${s.percentage} + '%'"></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    var labels = /*[[${chartLabels}]]*/ [];
+    var values = /*[[${chartValues}]]*/ [];
+
+    function textColor() {
+        return getComputedStyle(document.body).getPropertyValue('--bs-secondary-color');
+    }
+
+    if (labels.length > 0) {
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = textColor();
+
+        var spendingChart = new Chart(document.getElementById('spendingChart'), {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: ['#14295f', '#12a36a', '#f5a623', '#dc2646', '#06b6d4', '#8b5cf6', '#ec4899', '#84cc16'],
+                    borderWidth: 0,
+                    spacing: 3
+                }]
+            },
+            options: {
+                cutout: '68%',
+                plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } } }
+            }
+        });
+
+        document.addEventListener('themechange', function () {
+            spendingChart.options.plugins.legend.labels.color = textColor();
+            spendingChart.update();
+        });
+    }
+</script>
+</body>
+</html>

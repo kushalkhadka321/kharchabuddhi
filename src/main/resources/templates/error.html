@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="auth-body">
+
+<main class="auth-card card" data-bs-theme="light">
+    <div class="card-body p-4 p-md-5 text-center">
+        <img class="auth-logo" style="width:150px;max-width:55%;display:block;margin:0 auto 14px;"
+             th:src="@{/images/logo-full.png}" alt="खर्चबुद्धि">
+
+        <div class="display-3 fw-bold mb-1" style="color:#14295f" th:text="${status}">404</div>
+
+        <h1 class="h5 fw-bold mb-2"
+            th:text="${title != null} ? ${title} : (${status == 404} ? 'Page not found' : (${status == 403} ? 'Access denied' : (${status == 400} ? 'Bad request' : 'Something went wrong')))">
+            Something went wrong
+        </h1>
+
+        <p class="text-secondary mb-4" th:switch="${status}">
+            <span th:case="404">The page you are looking for does not exist or was moved.</span>
+            <span th:case="403">You do not have permission to open this page.</span>
+            <span th:case="400">The request could not be understood. Please go back and try again.</span>
+            <span th:case="*" th:text="${!#strings.isEmpty(message)} ? ${message} : 'An unexpected error happened. Please try again.'">
+                An unexpected error happened.
+            </span>
+        </p>
+
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a class="btn btn-ghost" href="javascript:history.back()"><i class="bi bi-arrow-left"></i>Go back</a>
+            <a class="btn btn-brand" th:href="@{/}"><i class="bi bi-house-door"></i>Dashboard</a>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

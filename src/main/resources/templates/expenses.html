@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Expenses')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar('expenses')}"></th:block>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Expenses')}"></header>
+
+        <main class="app-content">
+            <div class="page-head">
+                <div>
+                    <h2>Expenses</h2>
+                    <div class="text-secondary">Track where your money goes</div>
+                </div>
+                <div class="text-end">
+                    <div class="stat-label"
+                         th:text="${selectedMonth != null} ? 'Total for ' + ${selectedMonth} : 'Total expenses'">Total expenses</div>
+                    <div class="stat-value text-expense" th:text="${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Form -->
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-body">
+                        <h3 class="section-title mb-3"><i class="bi bi-plus-circle-fill"></i>New expense</h3>
+                        <form th:action="@{/expenses/add}" th:object="${expense}" method="post" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <input type="text" class="form-control" th:field="*{description}" placeholder="e.g. Lunch"
+                                       th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Amount</label>
+                                <input type="number" step="0.01" min="0.01" class="form-control" th:field="*{amount}" placeholder="0.00"
+                                       th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" th:field="*{expenseDate}"
+                                       th:classappend="${#fields.hasErrors('expenseDate')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('expenseDate')}" th:errors="*{expenseDate}"></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="form-label">Category</label>
+                                    <a class="link-soft mb-1" th:href="@{/categories}"><i class="bi bi-gear me-1"></i>Manage</a>
+                                </div>
+                                <select class="form-select" th:field="*{category.id}"
+                                        th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+                                    <option value="">Select category</option>
+                                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-expense w-100"><i class="bi bi-plus-lg"></i>Add expense</button>
+                            </div>
+                        </form>
+                    </div></div>
+                </div>
+
+                <!-- List -->
+                <div class="col-lg-8">
+                    <div class="card"><div class="card-body">
+                        <div class="card-title-row">
+                            <h3 class="section-title"><i class="bi bi-list-ul"></i>Expenses</h3>
+
+                            <div class="d-flex gap-2 flex-wrap align-items-center">
+                                <form th:action="@{/expenses}" method="get" class="d-flex gap-2 align-items-center">
+                                    <input type="month" name="month" class="form-control form-control-sm"
+                                           style="max-width: 170px;" th:value="${selectedMonth}">
+                                    <button type="submit" class="btn btn-soft btn-sm"><i class="bi bi-funnel"></i>Filter</button>
+                                    <a class="btn btn-ghost btn-sm" th:href="@{/expenses}" th:if="${selectedMonth != null}">Clear</a>
+                                </form>
+                                <input type="search" class="form-control form-control-sm" style="max-width: 170px;"
+                                       placeholder="Search..." data-filter-table="expenseTable">
+                            </div>
+                        </div>
+
+                        <div class="empty-state" th:if="${#lists.isEmpty(expenses)}">
+                            <i class="bi bi-receipt"></i>No expenses found
+                        </div>
+
+                        <div class="table-responsive" th:unless="${#lists.isEmpty(expenses)}">
+                            <table class="table table-hover align-middle" id="expenseTable">
+                                <thead>
+                                    <tr><th>Date</th><th>Description</th><th>Category</th><th class="amount">Amount</th><th class="text-end"></th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="e : ${expenses}">
+                                        <td class="text-secondary text-nowrap" th:text="${#temporals.format(e.expenseDate, 'dd MMM yyyy')}"></td>
+                                        <td class="fw-medium" th:text="${e.description}"></td>
+                                        <td><span class="badge-soft badge-soft-secondary" th:text="${e.category.name}"></span></td>
+                                        <td class="amount text-expense" th:text="${#numbers.formatDecimal(e.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                                        <td class="text-end">
+                                            <form th:action="@{/expenses/delete/{id}(id=${e.id})}" method="post"
+                                                  class="d-inline" data-confirm="Delete this expense?">
+                                                <button type="submit" class="btn-icon danger" aria-label="Delete" title="Delete"><i class="bi bi-trash3"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Savings goals')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar('goals')}"></th:block>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Savings goals')}"></header>
+
+        <main class="app-content">
+            <div class="page-head">
+                <div>
+                    <h2>Savings goals</h2>
+                    <div class="text-secondary">Plan how much to save each month</div>
+                </div>
+                <div class="text-end">
+                    <div class="stat-label">Current balance</div>
+                    <div class="stat-value"
+                         th:classappend="${balance.signum() < 0} ? 'text-expense' : 'text-income'"
+                         th:text="${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- New goal -->
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-body">
+                        <h3 class="section-title mb-3"><i class="bi bi-plus-circle-fill"></i>New goal</h3>
+                        <form th:action="@{/goals/add}" th:object="${goal}" method="post" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Goal name</label>
+                                <input type="text" class="form-control" th:field="*{name}" placeholder="e.g. New laptop"
+                                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Target amount</label>
+                                <input type="number" step="0.01" min="0.01" class="form-control" th:field="*{targetAmount}" placeholder="0.00"
+                                       th:classappend="${#fields.hasErrors('targetAmount')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('targetAmount')}" th:errors="*{targetAmount}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Deadline</label>
+                                <input type="date" class="form-control" th:field="*{deadline}"
+                                       th:classappend="${#fields.hasErrors('deadline')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('deadline')}" th:errors="*{deadline}"></div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-brand w-100"><i class="bi bi-bullseye"></i>Create goal</button>
+                            </div>
+                        </form>
+                    </div></div>
+                </div>
+
+                <!-- Goal cards -->
+                <div class="col-lg-8">
+                    <div class="card" th:if="${#lists.isEmpty(goals)}"><div class="card-body">
+                        <div class="empty-state">
+                            <i class="bi bi-bullseye"></i>No goals yet. Create your first one.
+                        </div>
+                    </div></div>
+
+                    <div class="row g-3">
+                        <div class="col-xl-6" th:each="g : ${goals}">
+                            <div class="card goal-card h-100"><div class="card-body">
+
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="ring" th:style="'--p:' + ${g.progressPercent}"
+                                         th:classappend="${g.status == 'Completed'} ? 'ring-success' : (${g.status == 'Overdue'} ? 'ring-danger' : '')">
+                                        <span th:text="${g.progressPercent} + '%'">0%</span>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="h6 fw-bold mb-1 text-truncate" th:text="${g.goal.name}">Goal</h3>
+                                        <span class="badge-soft" th:text="${g.status}"
+                                              th:classappend="${g.status == 'Completed'} ? 'badge-soft-success' : (${g.status == 'Overdue'} ? 'badge-soft-danger' : 'badge-soft-primary')"></span>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-4 mini-stat">Saved
+                                        <strong th:text="${#numbers.formatDecimal(g.goal.savedAmount, 1, 'COMMA', 2, 'POINT')}"></strong></div>
+                                    <div class="col-4 mini-stat">Target
+                                        <strong th:text="${#numbers.formatDecimal(g.goal.targetAmount, 1, 'COMMA', 2, 'POINT')}"></strong></div>
+                                    <div class="col-4 mini-stat">Left
+                                        <strong th:text="${#numbers.formatDecimal(g.remaining, 1, 'COMMA', 2, 'POINT')}"></strong></div>
+                                </div>
+
+                                <div class="text-secondary small mb-3">
+                                    <i class="bi bi-calendar-event me-1"></i>Deadline:
+                                    <span th:text="${#temporals.format(g.goal.deadline, 'dd MMM yyyy')}"></span>
+                                </div>
+
+                                <div class="smart-plan mb-3" th:if="${g.status == 'In progress'}">
+                                    <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+                                    <strong>Smart plan:</strong> save
+                                    <strong class="text-income" th:text="${#numbers.formatDecimal(g.monthlyNeeded, 1, 'COMMA', 2, 'POINT')}"></strong>
+                                    a month for <span th:text="${g.monthsLeft}"></span> month(s)
+                                </div>
+                                <div class="small text-expense mb-3" th:if="${g.status == 'Overdue'}">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>The deadline has passed.
+                                </div>
+                                <div class="small text-income mb-3" th:if="${g.status == 'Completed'}">
+                                    <i class="bi bi-trophy-fill me-1"></i>Goal reached!
+                                </div>
+
+                                <div class="d-flex gap-2 align-items-center">
+                                    <form th:action="@{/goals/{id}/save(id=${g.goal.id})}" method="post"
+                                          class="d-flex gap-2 flex-grow-1" th:if="${g.status != 'Completed'}">
+                                        <input type="number" name="amount" step="0.01" min="0.01" required
+                                               class="form-control form-control-sm" placeholder="Amount to add">
+                                        <button type="submit" class="btn btn-income btn-sm text-nowrap"><i class="bi bi-plus-lg"></i>Add</button>
+                                    </form>
+                                    <form th:action="@{/goals/delete/{id}(id=${g.goal.id})}" method="post"
+                                          class="ms-auto" data-confirm="Delete this goal?">
+                                        <button type="submit" class="btn-icon danger" aria-label="Delete" title="Delete"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                </div>
+                            </div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

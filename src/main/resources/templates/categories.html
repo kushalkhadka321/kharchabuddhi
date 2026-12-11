@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categories')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar('categories')}"></th:block>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Categories')}"></header>
+
+        <main class="app-content">
+            <div class="page-head">
+                <div>
+                    <h2>Categories</h2>
+                    <div class="text-secondary">Group your income and expenses your way</div>
+                </div>
+                <span class="badge-soft badge-soft-secondary" th:text="${#lists.size(categories)} + ' categories'">0 categories</span>
+            </div>
+
+            <div class="row g-4">
+                <!-- Form -->
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-body">
+                        <h3 class="section-title mb-3"><i class="bi bi-plus-circle-fill"></i>New category</h3>
+                        <form th:action="@{/categories/add}" th:object="${category}" method="post" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" th:field="*{name}" placeholder="e.g. Groceries"
+                                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Type</label>
+                                <select class="form-select" th:field="*{type}"
+                                        th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'">
+                                    <option value="">Select type</option>
+                                    <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-brand w-100"><i class="bi bi-plus-lg"></i>Add category</button>
+                            </div>
+                        </form>
+                    </div></div>
+                </div>
+
+                <!-- Lists -->
+                <div class="col-lg-8">
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div class="card h-100"><div class="card-body">
+                                <div class="cat-head">
+                                    <h3 class="section-title"><i class="bi bi-arrow-down-left-circle-fill text-income"></i>Income</h3>
+                                    <span class="badge-soft badge-soft-success"
+                                          th:text="${#lists.size(categories.?[type.name() == 'INCOME'])}">0</span>
+                                </div>
+                                <div class="empty-state py-4" th:if="${#lists.isEmpty(categories.?[type.name() == 'INCOME'])}">
+                                    <i class="bi bi-cash-coin"></i>No income categories
+                                </div>
+                                <div class="cat-item" th:each="c : ${categories.?[type.name() == 'INCOME']}">
+                                    <span class="cat-dot income"><i class="bi bi-cash-stack"></i></span>
+                                    <span class="fw-medium flex-grow-1 text-truncate" th:text="${c.name}"></span>
+                                    <form th:action="@{/categories/delete/{id}(id=${c.id})}" method="post"
+                                          class="d-inline" data-confirm="Delete this category?">
+                                        <button type="submit" class="btn-icon danger" aria-label="Delete" title="Delete"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                </div>
+                            </div></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100"><div class="card-body">
+                                <div class="cat-head">
+                                    <h3 class="section-title"><i class="bi bi-arrow-up-right-circle-fill text-expense"></i>Expense</h3>
+                                    <span class="badge-soft badge-soft-danger"
+                                          th:text="${#lists.size(categories.?[type.name() == 'EXPENSE'])}">0</span>
+                                </div>
+                                <div class="empty-state py-4" th:if="${#lists.isEmpty(categories.?[type.name() == 'EXPENSE'])}">
+                                    <i class="bi bi-receipt"></i>No expense categories
+                                </div>
+                                <div class="cat-item" th:each="c : ${categories.?[type.name() == 'EXPENSE']}">
+                                    <span class="cat-dot expense"><i class="bi bi-bag"></i></span>
+                                    <span class="fw-medium flex-grow-1 text-truncate" th:text="${c.name}"></span>
+                                    <form th:action="@{/categories/delete/{id}(id=${c.id})}" method="post"
+                                          class="d-inline" data-confirm="Delete this category?">
+                                        <button type="submit" class="btn-icon danger" aria-label="Delete" title="Delete"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                </div>
+                            </div></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

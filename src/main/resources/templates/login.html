@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body class="auth-body">
+
+<div class="auth-split" data-bs-theme="light">
+
+    <aside class="auth-aside">
+        <h2>Take control of your money, the smart way.</h2>
+        <p class="lead-sm">खर्चबुद्धि helps you track spending, understand habits and reach your savings goals.</p>
+        <div class="feature"><i class="bi bi-graph-up-arrow"></i>Live dashboard with spending charts</div>
+        <div class="feature"><i class="bi bi-bullseye"></i>Smart goal planner with monthly targets</div>
+        <div class="feature"><i class="bi bi-shield-lock"></i>Private account with encrypted password</div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="text-center mb-4">
+            <img class="auth-logo" th:src="@{/images/logo-full.png}" alt="खर्चबुद्धि">
+            <h1 class="h4 fw-bold mb-1">Welcome back</h1>
+            <div class="text-secondary">Log in to continue to your dashboard</div>
+        </div>
+
+        <div class="alert alert-danger py-2 small" th:if="${param.error}">
+            <i class="bi bi-exclamation-circle me-1"></i>Wrong username or password.
+        </div>
+        <div class="alert alert-success py-2 small" th:if="${param.logout}">
+            <i class="bi bi-check-circle me-1"></i>You have been logged out.
+        </div>
+
+        <form th:action="@{/login}" method="post" class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="username">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Your username" required autofocus>
+                </div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Your password" required>
+                    <button type="button" class="btn btn-eye" data-toggle-password="password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                </div>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-brand btn-lg w-100"><i class="bi bi-box-arrow-in-right"></i>Log in</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-4 small">
+            New here? <a class="fw-semibold" th:href="@{/register}">Create an account</a>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
