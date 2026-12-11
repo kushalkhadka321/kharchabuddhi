@@ -39,7 +39,7 @@ public class IncomeController {
         this.categoryService = categoryService;
     }
 
-    // Example: /income  or  /income?month=2026-12
+    
     @GetMapping
     public String showIncome(@RequestParam(required = false) String month,
                              Model model,
