@@ -38,14 +38,14 @@ public class CategoryService {
             throw new DuplicateCategoryException("Category '" + cleanName + "' already exists");
         }
 
-        category.setId(null);                                   // always a NEW row
+        category.setId(null);                                   
         category.setName(cleanName);
-        category.setUser(userService.getByUsername(username));  // the owner
+        category.setUser(userService.getByUsername(username));  
 
         try {
             return categoryRepository.save(category);
         } catch (DataIntegrityViolationException ex) {
-            // The database refused the row (duplicate name): show a friendly message instead
+            
             throw new DuplicateCategoryException("Category '" + cleanName + "' already exists");
         }
     }
