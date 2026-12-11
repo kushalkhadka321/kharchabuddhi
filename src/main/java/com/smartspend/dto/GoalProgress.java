@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 import com.smartspend.model.Goal;
 
-// Everything the goals page needs to show one goal (calculated, not stored)
+
 public class GoalProgress {
 
     private final Goal goal;
