@@ -41,13 +41,13 @@ public class Goal {
     @Column(name = "saved_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal savedAmount = BigDecimal.ZERO;
 
-    // "Deadline must be in the future" is checked in GoalService when creating a goal
+    
     @NotNull(message = "Deadline is required")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     @Column(nullable = false)
     private LocalDate deadline;
 
-    // The owner. The service sets it, never the form.
+   
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
