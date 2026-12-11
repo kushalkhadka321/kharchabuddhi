@@ -11,14 +11,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-// Catches exceptions thrown by ANY controller and shows a friendly page
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // The database refused the data (duplicate value, missing link...). Spring picks this
-    // handler first because it is more specific than DataAccessException.
+  
     @ExceptionHandler(DataIntegrityViolationException.class)
     public String handleConflict(DataIntegrityViolationException ex, HttpServletResponse response, Model model) {
         log.error("Data conflict", ex);
@@ -29,7 +28,7 @@ public class GlobalExceptionHandler {
         return "error";
     }
 
-    // The database is down or a query failed
+    
     @ExceptionHandler(DataAccessException.class)
     public String handleDatabaseError(DataAccessException ex, HttpServletResponse response, Model model) {
         log.error("Database error", ex);
