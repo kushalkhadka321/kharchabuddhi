@@ -34,7 +34,7 @@ public class HomeController {
         BigDecimal totalExpenses = dashboardService.getTotalExpenses(username);
         BigDecimal balance = totalIncome.subtract(totalExpenses);
 
-        // Percentages (only possible when there is some income)
+        
         BigDecimal savingsRate = BigDecimal.ZERO;
         BigDecimal spentPercent = BigDecimal.ZERO;
         if (totalIncome.signum() > 0) {
@@ -42,7 +42,7 @@ public class HomeController {
             spentPercent = totalExpenses.multiply(HUNDRED).divide(totalIncome, 1, RoundingMode.HALF_UP);
         }
 
-        // Bars can only show 0 to 100
+      
         BigDecimal savingsBar = savingsRate.max(BigDecimal.ZERO).min(HUNDRED);
         BigDecimal spentBar = spentPercent.min(HUNDRED);
 
