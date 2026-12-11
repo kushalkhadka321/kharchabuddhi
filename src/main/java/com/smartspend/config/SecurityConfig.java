@@ -12,7 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // Used to hash passwords when registering and to check them at login
+    
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -22,9 +22,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                // Anyone may open these (login, register, error page, styles, scripts, logo images)
+                
                 .requestMatchers("/login", "/register", "/error", "/css/**", "/js/**", "/images/**").permitAll()
-                // Everything else needs a login
+                
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
