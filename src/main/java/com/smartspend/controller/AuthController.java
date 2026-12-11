@@ -23,7 +23,7 @@ public class AuthController {
         this.userService = userService;
     }
 
-    // The login form is submitted to /login, and Spring Security handles that POST itself
+    
     @GetMapping("/login")
     public String showLoginPage() {
         return "login";
@@ -40,7 +40,7 @@ public class AuthController {
                            BindingResult bindingResult,
                            RedirectAttributes redirectAttributes) {
 
-        // Check that both passwords match (only if the other checks on that field passed)
+       
         if (!bindingResult.hasFieldErrors("confirmPassword")
                 && form.getPassword() != null
                 && !form.getPassword().equals(form.getConfirmPassword())) {
