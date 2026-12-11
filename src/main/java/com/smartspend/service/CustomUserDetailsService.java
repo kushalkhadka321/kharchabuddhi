@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import com.smartspend.model.User;
 import com.smartspend.repository.UserRepository;
 
-// Spring Security calls this class to find a user during login
+
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
@@ -25,7 +25,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByUsername(cleanName)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        // Build Spring Security's own user object (full name needed because our class is also called User)
+       
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPassword())
